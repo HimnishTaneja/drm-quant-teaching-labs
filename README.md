@@ -1,85 +1,58 @@
-# DRM Quant Teaching Labs (`ECON F354` — BITS Pilani)
+# Equity Risk and Derivatives in Python
 
-Empirical equity risk analytics, options payoff visualization, and derivatives pricing utilities built as Python teaching labs for **Derivatives & Risk Management (`ECON F354` / `FIN F311`)** at **BITS Pilani**.
+Risk analytics on Indian equities, option strategy payoffs and a small derivatives pricing library. It grew out of the **Derivatives & Risk Management (`ECON F354` / `FIN F311`)** course at **BITS Pilani**.
 
-> **Context:** Developed as interactive course labs and visualizers distributed to the student batch under **Prof. Aditya Sharma** to pair classroom theory with reproducible Python implementations.
+## What's inside
 
----
+| | Contents | Open |
+|---|---|---|
+| **Empirical equity risk** | NIFTY 50 and Reliance, 2020 to 2026: return distributions, normality tests, drawdowns, OHLC and EWMA volatility, GARCH and GJR-GARCH, VaR and Expected Shortfall, Kupiec backtest | [Notebook](notebooks/01_empirical_equity_risk.ipynb) |
+| **Option strategies** | Payoff diagrams for single options, covered and protective positions, spreads, straddles, strangles, butterflies, condors, calendar and box spreads, with parity and forward arbitrage scanners | [Notebook](notebooks/02_options_payoffs_arbitrage.ipynb) |
+| **Pricing library** | Black-Scholes-Merton, Greeks, implied volatility, put-call parity, binomial tree, forwards, Garman-Kohlhagen. Standard library only | [`src/pricing_models.py`](src/pricing_models.py) |
 
-## Repository Structure
+## Selected results (January 2020 to 18 December 2026)
 
-```text
-drm-quant-teaching-labs/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── notebooks/
-│   ├── 01_empirical_equity_risk.ipynb        # Return distributions, GARCH, VaR/CVaR, drawdowns
-│   └── 02_options_payoffs_arbitrage.ipynb    # Payoff visualizer, multi-leg strategies, arbitrage
-├── src/
-│   └── pricing_models.py                     # Zero-dependency BSM, Greeks, IV, CRR tree, parity
-├── assets/
-│   ├── max_drawdown.png                      # Chart preview exported from Lab 1
-│   ├── garch_forecast.png                    # GARCH volatility forecast preview
-│   └── iron_condor_payoff.png                # Chart preview exported from Lab 2
-└── docs/
-    ├── empirical_equity_risk.pdf             # Rendered PDF export of Lab 1
-    └── options_strategies_visualizer.pdf     # Rendered PDF export of Lab 2
-```
+| | NIFTY 50 | Reliance |
+|---|---:|---:|
+| Annualised volatility | 17.8% | 27.8% |
+| Excess kurtosis of daily log returns | 21.7 | 11.0 |
+| Maximum drawdown | -38.4% | -44.1% |
+| Sharpe ratio (6.5% risk-free) | 0.34 | 0.23 |
 
----
+- Normality is rejected for both series by all three tests.
+- NIFTY volatility clusters strongly: GARCH(1,1) persistence is 0.975, a shock half-life of about 28 trading days.
+- Falls raise NIFTY volatility more than rises (GJR-GARCH asymmetry term 0.12, p = 0.009).
+- An expanding-window normal VaR at 95% was breached 8 times in 504 days against 25 expected, so it was far too cautious over that period.
 
-## Sample Visuals
+## Charts
 
-| Maximum Drawdown Analysis | GARCH Volatility Forecast |
+| NIFTY 50 drawdown | GARCH volatility forecast |
 | :---: | :---: |
-| ![Maximum Drawdown](assets/max_drawdown.png) | ![GARCH Forecast](assets/garch_forecast.png) |
+| ![NIFTY 50 maximum drawdown](assets/max_drawdown.png) | ![GARCH forecast](assets/garch_forecast.png) |
 
-| Iron Condor Payoff Diagram |
+| Iron condor payoff |
 | :---: |
-| ![Iron Condor Payoff](assets/iron_condor_payoff.png) |
+| ![Iron condor payoff](assets/iron_condor_payoff.png) |
 
----
-
-## What's Inside
-
-### 1. Empirical Equity & Risk Analysis
-**Notebook:** [`notebooks/01_empirical_equity_risk.ipynb`](notebooks/01_empirical_equity_risk.ipynb) | **PDF:** [`docs/empirical_equity_risk.pdf`](docs/empirical_equity_risk.pdf)
-- **Assets Analyzed:** `^NSEI` (NIFTY 50) and `RELIANCE.NS` via `yfinance` (252 trading days annualization).
-- **Stack:** `pandas`, `numpy`, `scipy.stats`, `statsmodels`, `arch`, `matplotlib`, `seaborn`.
-- **Topics Covered:**
-  - Log vs. simple returns, CAGR, volatility drag, skewness, excess kurtosis, Jarque-Bera / Shapiro-Wilk / Anderson-Darling normality tests.
-  - Path-dependent risk: maximum drawdown, drawdown duration, Ulcer Index, Sharpe, Sortino, and Calmar ratios.
-  - Rolling beta/correlation, volatility clustering, Ljung-Box & ARCH-LM tests, GARCH(1,1) / EGARCH / GJR-GARCH, Historical / Parametric / Cornish-Fisher VaR, CVaR, Kupiec backtest, ADF test, and Hurst exponent.
-
-### 2. Multi-Leg Options Strategies & Payoff Visualizer
-**Notebook:** [`notebooks/02_options_payoffs_arbitrage.ipynb`](notebooks/02_options_payoffs_arbitrage.ipynb) | **PDF:** [`docs/options_strategies_visualizer.pdf`](docs/options_strategies_visualizer.pdf)
-- Vectorized `NumPy` payoff engine covering atomic positions (long/short calls & puts), covered calls, protective puts, collars, vertical spreads, straddles, strangles, strips/straps, butterflies, condors, iron condors, and calendar spreads.
-
-### 3. Derivatives Pricing & Greeks Library
-**Module:** [`src/pricing_models.py`](src/pricing_models.py) *(pure Python standard library — zero external dependencies)*
-- `bsm_price()` — Black-Scholes-Merton European call/put pricing with dividend yield `q`.
-- `bsm_greeks()` — Analytical $\Delta$, $\Gamma$, $\nu$ (per 1% vol move), $\Theta$ (daily & annual), and $\rho$ (per 1% rate move).
-- `implied_vol()` — Bisection IV solver for **both calls and puts** with no-arbitrage bounds validation.
-- `put_call_parity_check()` — Flags mispricing and arbitrage trade direction.
-- `binomial_tree()` — Cox-Ross-Rubinstein European/American option pricing.
-- `forward_price()` & `garman_kohlhagen()` — Cost-of-carry forward pricing and FX options.
-
----
-
-## Quick Setup
+## Run it
 
 ```bash
-# Run the standalone pricing & Greeks library (no installs required)
+# Pricing library demo (Python standard library only)
 python3 src/pricing_models.py
 
-# Run the notebooks
+# Notebooks (the risk notebook downloads prices from Yahoo Finance, so it needs a connection)
 pip install -r requirements.txt
 jupyter notebook
 ```
 
----
+The risk notebook uses a fixed date range. Yahoo may revise its adjusted price history, so figures can differ slightly on a later run.
 
-## Reproducibility
-- Both notebooks are pre-executed with **0 errors** and **37 embedded charts**, so outputs render natively on GitHub.
-- `src/pricing_models.py` uses only the Python standard library and runs immediately with `python3 src/pricing_models.py`.
+## Structure
+
+```text
+notebooks/   the two analyses, saved with their outputs
+src/         pricing library
+assets/      charts used in this README
+```
+
+*A learning project. Not investment advice.*

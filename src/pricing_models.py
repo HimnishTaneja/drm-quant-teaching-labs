@@ -1,7 +1,7 @@
 """Core derivatives pricing, Greeks, and arbitrage utilities.
 
-Extracted and refactored from BITS Pilani's ECON F354 (Derivatives & Risk
-Management) Python labs. Uses only the Python standard library so it runs
+Black-Scholes-Merton, Greeks, implied volatility, parity, binomial trees,
+forwards and FX options. Uses only the Python standard library so it runs
 out of the box with zero external dependencies.
 
 Run a quick self-check:
